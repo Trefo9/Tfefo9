@@ -1,19 +1,32 @@
-# Truthscan preview
+# Truthscan
 
-Responsive video-selection page for a planned Astra 6.3 observable-cue review.
+Truthscan is an on-device video review built from the local analysis mode in [LieDetectorAstra6.3](https://github.com/jimclydegm/LieDetectorAstra6.3). It marks observable face movement, estimated voice pitch, quiet intervals, and repeated phrases in automatic English captions.
+
+The report always says **Inconclusive**. These measurements do not establish whether someone is lying, and they should not be used as evidence of honesty, intent, or credibility.
+
+## On-device review
+
+The local mode does not need an API token or paid model call. The selected video is processed in the visitor's browser and is not sent to the Truthscan server. Face and speech models are downloaded from the site when needed. English captions use Vosk; caption quality can vary, so check the words against the video.
+
+The current website does not include sign-in, persistent video storage, or checkout. Reports can be downloaded by the visitor as JSON. Do not upload a recording unless you have permission to process it.
 
 ## Run locally
 
-1. Install Node.js 22.18 or newer.
-2. Copy `.env.example` to `.env`.
-3. Run `npm start` and open `http://localhost:5173`.
+Use Node.js 22.18 or newer and Chrome with WebGL enabled.
 
-## Current status
+```sh
+npm install
+npm run dev
+```
 
-- The site accepts MP4 and WebM files up to five minutes and 100 MiB for a local preview.
-- The selected video is not uploaded or analyzed.
-- Astra 6.3 analysis is not connected yet. The page describes the planned review: visible movement, voice, pauses, repeated phrases and other observable speech cues.
-- Checkout is disabled in the interface and blocked by the server until an analysis engine is connected (`ANALYSIS_ENABLED=true` must not be set before that work is complete).
-- Truthscan does not determine whether someone is lying or assess honesty, intent, or credibility.
+Open http://localhost:5173. The first install downloads about 43 MB of face and speech models, with SHA-256 checks. Use a single-speaker clip around 20–30 seconds for an initial run. MP4 with H.264 video and AAC audio or WebM is recommended. Clips are limited to five minutes and 100 MiB.
 
-The Render blueprint targets the Frankfurt free tier. Free instances can sleep when idle.
+## Deploy
+
+The Render blueprint builds the app and serves the on-device mode. It requires no API key. The current free service can sleep after inactivity.
+
+The upstream repository also describes a separate cloud mode that needs an OpenAI API project with access to `gpt-6.3-astra` and `video_read`. That mode is not included in this public preview. Do not add a cloud key until authenticated uploads, user isolation, spending limits, and retention controls are in place.
+
+## Source and licenses
+
+This project adapts the interface and local analysis flow from [jimclydegm/LieDetectorAstra6.3](https://github.com/jimclydegm/LieDetectorAstra6.3), which is licensed under Apache License 2.0. The original license is included in [LICENSE](LICENSE). MediaPipe, Vosk, fonts, and other dependencies keep their respective licenses.

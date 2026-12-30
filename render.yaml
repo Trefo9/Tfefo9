@@ -4,10 +4,6 @@ services:
     runtime: node
     region: frankfurt
     plan: free
-    buildCommand: npm install
+    buildCommand: npm install && npm run build
     startCommand: npm start
-    envVars:
-      - key: PRICE_CENTS
-        value: "499"
-      - key: ANALYSIS_ENABLED
-        value: "false"
+    healthCheckPath: /api/status
