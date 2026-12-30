@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment complete — ClipReview</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f7f4;color:#17231f;font-family:Arial,sans-serif}.card{width:min(440px,calc(100% - 32px));padding:34px;background:#fff;border:1px solid #dfe5df;border-radius:20px;text-align:center;box-shadow:0 20px 60px rgba(27,44,35,.07)}.icon{margin:0 auto 18px;width:50px;height:50px;border-radius:50%;background:#e7f2eb;color:#176d56;display:grid;place-items:center;font-size:25px}h1{font-size:23px;margin:0 0 10px}p{color:#6d7772;line-height:1.6;font-size:14px}.hint{font-size:12px;margin-top:22px}
+  </style>
+</head>
+<body>
+  <main class="card"><div class="icon">✓</div><h1>Payment complete</h1><p>Return to your ClipReview tab. We’ll confirm the payment there.</p><p class="hint">You can close this tab after it confirms.</p></main>
+  <script>
+    const sessionId = new URLSearchParams(location.search).get('session_id');
+    if (sessionId && window.opener) {
+      window.opener.postMessage({ type: 'checkout-complete', sessionId }, location.origin);
+      setTimeout(() => window.close(), 900);
+    }
+  </script>
+</body>
+</html>
