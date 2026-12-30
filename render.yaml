@@ -9,3 +9,5 @@ services:
     envVars:
       - key: PRICE_CENTS
         value: "499"
+      - key: ANALYSIS_ENABLED
+        value: "false"

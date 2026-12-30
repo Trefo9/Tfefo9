@@ -17,6 +17,7 @@ try {
 const port = Number(process.env.PORT || 5173);
 const priceCents = Math.max(100, Number(process.env.PRICE_CENTS || 499));
 const stripeKey = process.env.STRIPE_SECRET_KEY || '';
+const analysisEnabled = process.env.ANALYSIS_ENABLED === 'true';
 
 function requestBase(req) {
   if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
@@ -45,6 +46,9 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, baseUrl);
 
   if (req.method === 'POST' && url.pathname === '/api/create-checkout-session') {
+    if (!analysisEnabled) {
+      return sendJson(res, 503, { error: 'Checkout is paused until video analysis is connected.' });
+    }
     if (!stripeKey || stripeKey.includes('replace_me')) {
       return sendJson(res, 503, { error: 'Stripe is not connected yet. Add a Stripe test secret key to .env.' });
     }
@@ -56,8 +60,8 @@ const server = http.createServer(async (req, res) => {
       body.set('line_items[0][quantity]', '1');
       body.set('line_items[0][price_data][currency]', 'usd');
       body.set('line_items[0][price_data][unit_amount]', String(priceCents));
-      body.set('line_items[0][price_data][product_data][name]', 'Interview video review');
-      body.set('line_items[0][price_data][product_data][description]', 'One-time payment for one video review');
+      body.set('line_items[0][price_data][product_data][name]', 'Truthscan video review');
+      body.set('line_items[0][price_data][product_data][description]', 'Astra 6.3 observable-cue review. Not a lie detector.');
       const session = await stripeRequest('https://api.stripe.com/v1/checkout/sessions', {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
