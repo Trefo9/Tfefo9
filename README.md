@@ -8,7 +8,7 @@ The report always says **Inconclusive**. These measurements do not establish whe
 
 The local mode does not need an API token or paid model call. The selected video is processed in the visitor's browser and is not sent to the Truthscan server. Face and speech models are downloaded from the site when needed. English captions use Vosk; caption quality can vary, so check the words against the video.
 
-The current website does not include sign-in, persistent video storage, or checkout. Reports can be downloaded by the visitor as JSON. Do not upload a recording unless you have permission to process it.
+Google sign-in is available when Supabase Auth is configured. The current website does not include persistent video storage or checkout. Reports can be downloaded by the visitor as JSON. Do not upload a recording unless you have permission to process it.
 
 ## Run locally
 
@@ -30,3 +30,13 @@ The upstream repository also describes a separate cloud mode that needs an OpenA
 ## Source and licenses
 
 This project adapts the interface and local analysis flow from [jimclydegm/LieDetectorAstra6.3](https://github.com/jimclydegm/LieDetectorAstra6.3), which is licensed under Apache License 2.0. The original license is included in [LICENSE](LICENSE). MediaPipe, Vosk, fonts, and other dependencies keep their respective licenses.
+# Google sign-in setup
+
+Google login is implemented with Supabase Auth. To enable it in the deployed site:
+
+1. Create a Supabase project and enable Google under Authentication → Sign In / Providers.
+2. In Google OAuth settings, add the Supabase callback URL shown by Supabase as an authorized redirect URI.
+3. In Supabase Authentication → URL Configuration, set the site URL to `https://clipreview-w0vv.onrender.com` and add it to the redirect allow list.
+4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Render service environment, then redeploy. The anon key is intended for browser use; never add a service-role key to these variables.
+
+For local development, copy `.env.example` to `.env.local` and fill in the same public project values.
