@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: clipreview
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PRICE_CENTS
+        value: "499"
