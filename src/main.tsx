@@ -28,6 +28,8 @@ import { atTime, clamp, pad, signed, stamp, type Review } from './metrics'
 import { loadFace, track, drawCrop, drawOverlay, type Face } from './face'
 import Timeline from './Timeline'
 import { Upload } from './Upload'
+import { supabase } from './auth'
+import type { User } from '@supabase/supabase-js'
 import './style.css'
 
 function Modal({
@@ -109,12 +111,62 @@ type Panel = 'upload' | 'help' | 'report' | 'inspect' | null
 const limit = 'Pitch, pauses and facial movements cannot establish whether someone is lying.'
 function App() {
   const [review, setReview] = useState<Review | undefined>()
+  const [user, setUser] = useState<User | null>(null)
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authError, setAuthError] = useState('')
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setAuthError(error.message)
+      setUser(data.session?.user ?? null)
+    })
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+  async function googleLogin() {
+    if (!supabase) return
+    setAuthError('')
+    setAuthBusy(true)
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      })
+      if (error) setAuthError(error.message)
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Google sign-in could not start.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+  async function logout() {
+    if (!supabase) return
+    const { error } = await supabase.auth.signOut()
+    if (error) setAuthError(error.message)
+  }
   if (review) return <Player review={review} setReview={setReview} />
 
   return (
     <main className="welcome">
       <h1><img width="36" height="34" src="/scope.svg" alt="" /> Truthscan</h1>
       <p className="project-note">Based on the open-source Astra 6.3 project · On-device mode</p>
+      <div className="accountBar" aria-live="polite">
+        {!supabase ? (
+          <span>Google sign-in needs Supabase setup</span>
+        ) : user ? (
+          <>
+            <span>Signed in as {user.email ?? 'Google user'}</span>
+            <button type="button" className="accountButton" onClick={logout}>Sign out</button>
+          </>
+        ) : (
+          <button type="button" className="accountButton" onClick={googleLogin} disabled={authBusy}>
+            {authBusy ? 'Opening Google…' : 'Continue with Google'}
+          </button>
+        )}
+      </div>
+      {authError ? <p className="authError" role="alert">Google sign-in: {authError}</p> : null}
       <section className="inner">
         <Upload done={setReview} />
       </section>

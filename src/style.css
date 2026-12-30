@@ -1404,3 +1404,29 @@ main.welcome {
   margin: -18px auto -4px;
   font-size: 12px;
 }
+.accountBar {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.accountButton {
+  min-height: 42px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 0 16px;
+  color: #f4f8f8;
+  background: var(--surface);
+  font-weight: 600;
+}
+.accountButton:hover {
+  border-color: var(--aqua);
+}
+.authError {
+  margin: -12px auto 0 !important;
+  color: var(--peach) !important;
+  font-size: 12px !important;
+}
