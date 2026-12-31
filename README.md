@@ -4,11 +4,19 @@ Truthscan is an on-device video review built from the local analysis mode in [Li
 
 The report always says **Inconclusive**. These measurements do not establish whether someone is lying, and they should not be used as evidence of honesty, intent, or credibility.
 
-## On-device review
+## Video review
 
-The local mode does not need an API token or paid model call. The selected video is processed in the visitor's browser and is not sent to the Truthscan server. Face and speech models are downloaded from the site when needed. English captions use Vosk; caption quality can vary, so check the words against the video.
+On-device review does not need an API token or paid model call. The selected video is processed in the visitor's browser and is not sent to the Truthscan server. Face and speech models are downloaded from the site when needed. English captions use Vosk; caption quality can vary, so check the words against the video.
+
+Cloud review is available only when the server has an OpenAI API key, Supabase Auth credentials, and an email allowlist configured. The user must sign in with Google. The server verifies the Supabase session, accepts up to 100 MiB, and limits each allowlisted account to five reviews per hour per server process. It sends the clip to OpenAI's Responses API with the `video_read` tool, requests an inconclusive, time-coded report, and asks OpenAI to delete the uploaded file after the request. The server does not write uploaded clips to disk. The app does not currently save cloud reports or videos to Supabase.
 
 Google sign-in is available when Supabase Auth is configured. The current website does not include persistent video storage or checkout. Reports can be downloaded by the visitor as JSON. Do not upload a recording unless you have permission to process it.
+
+## Suggested pricing and cloud cost estimate
+
+The upload screen shows proposed pay-per-video tiers: $2.99 for clips up to one minute, $5.99 up to three minutes, and $8.99 up to five minutes. These prices are planning values; checkout is not active.
+
+The screen estimates cloud model usage at about 7,200 input tokens and 300 output tokens per minute, plus a small prompt and a 20% buffer. This is only a planning estimate: video frame count and resolution can change actual usage. Current on-device analysis uses zero paid API tokens. Checkout is not active.
 
 ## Run locally
 
@@ -23,9 +31,9 @@ Open http://localhost:5173. The first install downloads about 43 MB of face and 
 
 ## Deploy
 
-The Render blueprint builds the app and serves the on-device mode. It requires no API key. The current free service can sleep after inactivity.
+The Render blueprint builds the app and serves the on-device mode. Cloud review remains hidden until its server settings are complete. Add `OPENAI_API_KEY`, `OPENAI_VIDEO_MODEL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `ANALYSIS_ALLOWLIST_EMAILS` as server environment variables in Render. Keep the OpenAI key out of all `VITE_` variables. The current free service can sleep after inactivity.
 
-The upstream repository also describes a separate cloud mode that needs an OpenAI API project with access to `gpt-6.3-astra` and `video_read`. That mode is not included in this public preview. Do not add a cloud key until authenticated uploads, user isolation, spending limits, and retention controls are in place.
+The upstream repository describes the Astra cloud mode. Confirm that your API project has access to the configured model and `video_read` tool before enabling it. The allowlist and per-process limit are safeguards, not durable billing controls; connect a database-backed quota and payment flow before opening cloud review to all users.
 
 ## Source and licenses
 
