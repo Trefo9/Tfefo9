@@ -8,8 +8,8 @@ import {
   type Review,
 } from './metrics'
 
-export type Mode = 'Local'
-export type Status = { offline: boolean }
+export type Mode = 'Local' | 'Astra'
+export type Status = { offline: boolean; cloud: boolean }
 export const getStatus = (): Promise<Status> => fetch('/api/status').then((res) => res.json())
 
 async function transcribe(samples: Float32Array, signal: AbortSignal): Promise<Caption[]> {
@@ -94,9 +94,45 @@ export async function analyze(
   engine: Mode,
   signal: AbortSignal,
   progress: (msg: string) => void,
+  durationHint?: number,
 ): Promise<Review> {
   if (!/\.(mp4|webm|mov)$/i.test(file.name) || file.size > 100 * 1024 * 1024)
     throw new Error('Choose an MP4, MOV or WebM up to 100 MB.')
+  if (engine === 'Astra') {
+    if (!durationHint || durationHint > 300)
+      throw new Error('Choose a playable clip up to 5 minutes long.')
+    const { supabase } = await import('./auth')
+    if (!supabase) throw new Error('Google sign-in is not configured yet.')
+    const { data, error } = await supabase.auth.getSession()
+    if (error || !data.session?.access_token)
+      throw new Error('Sign in with Google before using cloud analysis.')
+    progress('Uploading video for cloud review…')
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + data.session.access_token,
+        'Content-Type': file.type || 'application/octet-stream',
+        'X-Analysis-Question': encodeURIComponent(question.trim().slice(0, 500)),
+        'X-Video-Duration': String(durationHint),
+      },
+      body: file,
+      signal,
+    })
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(result.error || 'Cloud analysis failed. Try again.')
+    progress('Preparing the time-coded report…')
+    return {
+      url: URL.createObjectURL(file),
+      name: question.trim() || file.name,
+      duration: durationHint,
+      audio: { level: [], pitch: [], base: 0, quiet: [] },
+      engine: 'Astra',
+      notes: Array.isArray(result.notes) ? result.notes : [],
+      cues: Array.isArray(result.cues) ? result.cues : [],
+      summary: String(result.summary || 'The video review is complete.'),
+      captions: Array.isArray(result.captions) ? result.captions : [],
+    }
+  }
   const url = URL.createObjectURL(file)
   const video = document.createElement('video')
   const notes: string[] = []

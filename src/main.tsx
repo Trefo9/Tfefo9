@@ -697,9 +697,10 @@ function Player({ review, setReview }: { review: Review; setReview: (r: Review) 
               </p>
               <h4>Analysis</h4>
               <p>
-                On-device mode samples facial landmarks, measures pitch and quiet intervals, and uses
-                Vosk for English captions and repeated phrases. Video processing stays in this browser.
-                Check automatic observations against the recording.
+                {engine === 'Local'
+                  ? 'On-device mode samples facial landmarks, measures pitch and quiet intervals, and uses Vosk for English captions and repeated phrases. Video processing stays in this browser.'
+                  : 'Cloud mode sends this clip to OpenAI for time-coded video review. The report describes observations, not a truthfulness verdict. The server asks OpenAI to delete the uploaded file after the request.'}
+                {' '}Check automatic observations against the recording.
               </p>
               <p>{limit}</p>
             </>
